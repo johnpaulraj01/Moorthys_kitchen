@@ -5,6 +5,7 @@ import jakarta.validation.constraints.*;
 import java.util.List;
 
 public record OrderRequest(
+        @NotNull Long customerId,
         @NotBlank @Size(min = 3, max = 150) String customerName,
         @Pattern(regexp = "[0-9]{10}") String phone,
         @Size(max = 500) String address,

@@ -6,6 +6,7 @@ import java.util.List;
 
 public record OrderResponse(
         Long id,
+        Long customerId,
         String customerName,
         String phone,
         String address,
@@ -25,7 +26,7 @@ public record OrderResponse(
                         item.getUnitPrice(), item.getQuantity(), item.getLineTotal()))
                 .toList();
         return new OrderResponse(
-                order.getId(), order.getCustomerName(), order.getPhone(),
+                order.getId(), order.getCustomerId(), order.getCustomerName(), order.getPhone(),
                 order.getAddress(), order.getOrderType(), order.getPaymentMethod(),
                 order.getStatus(), order.getPaymentStatus(), order.getTotalAmount(),
                 null, order.getCreatedAt(), items);

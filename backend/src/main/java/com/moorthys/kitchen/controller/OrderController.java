@@ -40,7 +40,7 @@ public class OrderController {
 
         OrderResponse response = OrderResponse.from(order);
         return new OrderResponse(
-                response.id(), response.customerName(), response.phone(), response.address(),
+                response.id(), response.customerId(), response.customerName(), response.phone(), response.address(),
                 response.orderType(), response.paymentMethod(), response.status(),
                 response.paymentStatus(), response.totalAmount(), checkoutUrl,
                 response.createdAt(), response.items());

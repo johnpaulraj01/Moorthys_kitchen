@@ -6,6 +6,7 @@ import com.moorthys.kitchen.entity.FoodItem;
 import com.moorthys.kitchen.entity.OrderItem;
 import com.moorthys.kitchen.repository.CustomerOrderRepository;
 import com.moorthys.kitchen.repository.FoodItemRepository;
+import com.moorthys.kitchen.repository.CustomerRepository;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -18,15 +19,30 @@ public class OrderService {
 
     private final CustomerOrderRepository orderRepository;
     private final FoodItemRepository foodItemRepository;
+    private final CustomerRepository customerRepository;
 
     public OrderService(CustomerOrderRepository orderRepository,
-                        FoodItemRepository foodItemRepository) {
+                        FoodItemRepository foodItemRepository,
+                        CustomerRepository customerRepository) {
         this.orderRepository = orderRepository;
         this.foodItemRepository = foodItemRepository;
+        this.customerRepository = customerRepository;
     }
 
     @Transactional
     public CustomerOrder placeOrder(OrderRequest request) {
+        if (request.customerId() == null) {
+            throw new ResponseStatusException(
+                    HttpStatus.UNAUTHORIZED, "Customer login is required");
+        }
+        var customer = customerRepository.findById(request.customerId())
+                .orElseThrow(() -> new ResponseStatusException(
+                        HttpStatus.UNAUTHORIZED, "Customer login is required"));
+        if (!Boolean.TRUE.equals(customer.getActive())) {
+            throw new ResponseStatusException(
+                    HttpStatus.UNAUTHORIZED, "Customer account is inactive");
+        }
+
         if (!request.orderType().equalsIgnoreCase("Delivery")
                 && !request.orderType().equalsIgnoreCase("Takeaway")) {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Invalid order type");
@@ -42,6 +58,7 @@ public class OrderService {
         }
 
         CustomerOrder order = new CustomerOrder();
+        order.setCustomerId(request.customerId());
         order.setCustomerName(request.customerName().trim());
         order.setPhone(request.phone());
         order.setAddress(request.address() == null ? "" : request.address().trim());

@@ -261,7 +261,7 @@
           type="button"
           class="primary-button checkout-button"
           [disabled]="cartTotal() < 99"
-          (click)="showCheckout.set(true)"
+          (click)="customer() ? showCheckout.set(true) : openAuth('login')"
         >
           Continue to Checkout
         </button>

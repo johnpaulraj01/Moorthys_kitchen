@@ -8,6 +8,7 @@ export interface OrderItemRequest {
 }
 
 export interface PlaceOrderRequest {
+  customerId: number;
   customerName: string;
   phone: string;
   address: string;

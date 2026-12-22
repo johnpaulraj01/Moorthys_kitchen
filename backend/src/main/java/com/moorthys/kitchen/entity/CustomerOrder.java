@@ -37,6 +37,9 @@ public class CustomerOrder {
     @Column(name = "TOTAL_AMOUNT", nullable = false)
     private double totalAmount;
 
+    @Column(name = "CUSTOMER_ID")
+    private Long customerId;
+
     @Column(name = "STRIPE_SESSION_ID")
     private String stripeSessionId;
 
@@ -69,6 +72,8 @@ public class CustomerOrder {
     public void setPaymentStatus(String paymentStatus) { this.paymentStatus = paymentStatus; }
     public double getTotalAmount() { return totalAmount; }
     public void setTotalAmount(double totalAmount) { this.totalAmount = totalAmount; }
+    public Long getCustomerId() { return customerId; }
+    public void setCustomerId(Long customerId) { this.customerId = customerId; }
     public String getStripeSessionId() { return stripeSessionId; }
     public void setStripeSessionId(String stripeSessionId) { this.stripeSessionId = stripeSessionId; }
     public String getStripePaymentIntentId() { return stripePaymentIntentId; }
