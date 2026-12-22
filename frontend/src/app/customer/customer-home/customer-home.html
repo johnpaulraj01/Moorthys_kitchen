@@ -1,0 +1,243 @@
+
+@if (showCheckout()) {
+  <app-checkout
+  [cartItems]="cart()"
+  [cartTotal]="cartTotal()"
+/>
+} @else {
+
+
+<header class="navbar">
+  <a class="logo" href="#home">
+    <img src="/moorthys-logo.jpeg" alt="Moorthys Cloud Kitchen logo">
+    <span>Moorthys <small>Cloud Kitchen</small></span>
+  </a>
+
+  <nav>
+    <a href="#home">Home</a>
+    <a href="#menu">Our Menu</a>
+    <a href="#about">About Us</a>
+    <a href="#contact">Contact</a>
+  </nav>
+
+  <a href="#cart" class="cart-button">
+    🛒 Cart ({{ cartCount() }})
+  </a>
+</header>
+
+<main>
+  <section class="hero" id="home">
+    <div class="hero-content">
+      <p class="eyebrow">HOMELY TASTE · MADE FRESH WITH CARE</p>
+      <h1>Good Food.<br>Our Tradition.</h1>
+
+      <p class="hero-description">
+        Discover delicious South Indian favourites, wholesome millet
+        meals and satisfying pasta, prepared fresh for you.
+      </p>
+
+      <a href="#menu" class="primary-button">Explore Our Menu →</a>
+
+      <div class="service-notes">
+        <span>✓ Takeaway</span>
+        <span>✓ Home delivery</span>
+        <span>✓ Advance booking</span>
+      </div>
+    </div>
+
+    <div class="hero-image">
+      <img
+        src="https://images.unsplash.com/photo-1546069901-ba9599a7e63c?auto=format&fit=crop&w=1000&q=85"
+        alt="Freshly prepared food"
+      >
+    </div>
+  </section>
+
+  <section class="menu-section" id="menu">
+    <div class="section-heading">
+      <p class="eyebrow">FRESH FROM OUR KITCHEN</p>
+      <h2>Explore Our Menu</h2>
+      <p>Find something delicious for your next meal.</p>
+    </div>
+
+    <div class="filters">
+      <div class="category-filters">
+        @for (category of categories; track category) {
+          <button
+            type="button"
+            class="filter-button"
+            [class.active]="selectedCategory() === category"
+            (click)="selectCategory(category)"
+          >
+            {{ category }}
+          </button>
+        }
+      </div>
+
+      <div class="food-type-filters">
+        <button
+          type="button"
+          class="filter-button"
+          [class.active]="selectedType() === 'All'"
+          (click)="selectType('All')"
+        >
+          All Food
+        </button>
+
+        <button
+          type="button"
+          class="filter-button"
+          [class.active]="selectedType() === 'Veg'"
+          (click)="selectType('Veg')"
+        >
+          🟢 Veg
+        </button>
+
+        <button
+          type="button"
+          class="filter-button"
+          [class.active]="selectedType() === 'Non-Veg'"
+          (click)="selectType('Non-Veg')"
+        >
+          🔴 Non-Veg
+        </button>
+      </div>
+    </div>
+
+    <div class="food-grid">
+      @for (item of filteredMenu(); track item.id) {
+        <article class="food-card">
+          <img [src]="item.image" [alt]="item.name">
+
+          <div class="food-info">
+            <div class="food-labels">
+              <span>{{ item.type }}</span>
+              @if (item.healthy) {
+                <span class="healthy-label">Healthier choice</span>
+              }
+            </div>
+
+            <h3>{{ item.name }}</h3>
+            <p>{{ item.description }}</p>
+
+            <div class="food-bottom">
+              <strong>₹{{ item.price }}</strong>
+              <button
+                type="button"
+                (click)="addToCart(item)"
+                [attr.aria-label]="'Add ' + item.name + ' to cart'"
+              >
+                + Add
+              </button>
+            </div>
+          </div>
+        </article>
+      } @empty {
+        <p class="empty-message">No dishes found in this category.</p>
+      }
+    </div>
+  </section>
+
+  <section class="cart-section" id="cart">
+    <div class="section-heading">
+      <p class="eyebrow">YOUR SELECTION</p>
+      <h2>Your Food Cart</h2>
+    </div>
+
+    @if (cart().length === 0) {
+      <p class="empty-message">Your cart is empty. Choose a dish from our menu!</p>
+      <a class="primary-button" href="#menu">Browse Menu</a>
+    } @else {
+      <div class="cart-items">
+        @for (entry of cart(); track entry.item.id) {
+          <div class="cart-item">
+            <div>
+              <strong>{{ entry.item.name }}</strong>
+              <p>₹{{ entry.item.price }} each</p>
+            </div>
+
+            <div class="quantity-controls">
+              <button
+                type="button"
+                (click)="changeQuantity(entry.item.id, -1)"
+                [attr.aria-label]="'Remove one ' + entry.item.name"
+              >
+                −
+              </button>
+
+              <span>{{ entry.quantity }}</span>
+
+              <button
+                type="button"
+                (click)="changeQuantity(entry.item.id, 1)"
+                [attr.aria-label]="'Add one ' + entry.item.name"
+              >
+                +
+              </button>
+            </div>
+
+            <strong>₹{{ entry.item.price * entry.quantity }}</strong>
+          </div>
+        }
+
+        <div class="cart-total">
+          <span>Subtotal</span>
+          <strong>₹{{ cartTotal() }}</strong>
+        </div>
+
+        @if (cartTotal() < 99) {
+          <p class="cart-notice">
+            Add ₹{{ 99 - cartTotal() }} more to reach the ₹99 minimum order.
+          </p>
+        } @else {
+          <p class="cart-notice">
+            Your cart meets the minimum order requirement.
+          </p>
+        }
+
+        <button
+          type="button"
+          class="primary-button checkout-button"
+          [disabled]="cartTotal() < 99"
+          (click)="showCheckout.set(true)"
+        >
+          Continue to Checkout
+        </button>
+      </div>
+    }
+  </section>
+
+  <section class="about-section" id="about">
+    <p class="eyebrow">MOORTHYS CLOUD KITCHEN</p>
+    <h2>Homely Taste. Good Food. Every Time.</h2>
+
+    <p>
+      Enjoy regular favourites and healthier millet options,
+      freshly prepared for takeaway and home delivery.
+    </p>
+
+    <div class="service-rules">
+      <div>
+        <strong>5 - 6 hours</strong>
+        <span>Advance booking</span>
+      </div>
+      <div>
+        <strong>₹99</strong>
+        <span>Minimum order</span>
+      </div>
+      <div>
+        <strong>10 km</strong>
+        <span>Delivery coverage</span>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer id="contact">
+  <a class="logo" href="#home">Moorthys Cloud Kitchen</a>
+
+  <p>No. 1, Mariamman Koil Street, Sithankudi, Puducherry</p>
+  <p>Takeaway and home delivery only.</p>
+  <p>© 2026 Moorthys Cloud Kitchen</p>
+</footer>
+}

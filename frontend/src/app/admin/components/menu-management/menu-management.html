@@ -1,0 +1,333 @@
+
+<div class="min-h-screen bg-[#f5f3e9]">
+
+  <!-- Header -->
+  <header class="bg-green-950 px-6 py-5 text-white">
+    <div class="mx-auto max-w-7xl flex items-center justify-between">
+      <div>
+        <h1 class="text-2xl font-bold">Moorthys</h1>
+        <p class="text-sm text-green-200">Food Menu Management</p>
+      </div>
+
+      <button
+        (click)="openAddForm()"
+        class="rounded-lg bg-white px-5 py-3 font-semibold text-green-900 hover:bg-green-100">
+        + Add Food Item
+      </button>
+    </div>
+  </header>
+
+  <!-- Main Content -->
+  <main class="mx-auto max-w-7xl px-6 py-10">
+
+    <div class="mb-8">
+      <h2 class="text-3xl font-bold text-gray-800">Food Menu</h2>
+      <p class="mt-2 text-gray-500">
+        View and manage your kitchen food items.
+      </p>
+    </div>
+
+    <!-- Messages -->
+    <div *ngIf="successMessage()"
+      class="mb-5 rounded-lg bg-green-100 p-4 text-green-800">
+      {{ successMessage() }}
+    </div>
+
+    <div *ngIf="errorMessage()"
+      class="mb-5 rounded-lg bg-red-100 p-4 text-red-700">
+      {{ errorMessage() }}
+    </div>
+
+    <div class="mb-6 grid grid-cols-1 gap-4 rounded-xl bg-white p-5 shadow md:grid-cols-[minmax(220px,1fr)_220px_180px]">
+      <input
+        type="search"
+        [value]="searchQuery()"
+        (input)="searchQuery.set($any($event.target).value)"
+        placeholder="Search food by name"
+        class="w-full rounded-lg border border-gray-300 px-4 py-3"
+      >
+
+      <select
+        [value]="selectedCategory()"
+        (change)="selectedCategory.set($any($event.target).value)"
+        class="rounded-lg border border-gray-300 px-4 py-3"
+      >
+        <option value="All">All Categories</option>
+        <option value="Breakfast">Breakfast</option>
+        <option value="Lunch">Lunch</option>
+        <option value="Dinner">Dinner</option>
+        <option value="Snacks">Snacks</option>
+        <option value="Beverages">Beverages</option>
+      </select>
+
+      <select
+        [value]="selectedType()"
+        (change)="selectedType.set($any($event.target).value)"
+        class="rounded-lg border border-gray-300 px-4 py-3"
+      >
+        <option value="All">All Types</option>
+        <option value="Veg">Veg</option>
+        <option value="Non-Veg">Non-Veg</option>
+      </select>
+    </div>
+
+    <!-- Add Food Form -->
+    <div *ngIf="showAddForm"
+      class="mb-8 rounded-2xl bg-white p-8 shadow-lg">
+
+      <h3 class="mb-6 text-2xl font-bold text-green-950">
+        Add New Food Item
+      </h3>
+
+      <form (ngSubmit)="addFoodItem()">
+        <div class="grid grid-cols-1 gap-5 md:grid-cols-2">
+
+          <div>
+            <label class="mb-2 block font-medium text-gray-700">Food Name *</label>
+            <input type="text" name="name" [(ngModel)]="newFood.name"
+              required placeholder="Enter food name"
+              class="w-full rounded-lg border border-gray-300 px-4 py-3">
+          </div>
+
+          <div>
+            <label class="mb-2 block font-medium text-gray-700">Price (₹) *</label>
+            <input type="number" name="price" [(ngModel)]="newFood.price"
+              min="1" required placeholder="Enter price"
+              class="w-full rounded-lg border border-gray-300 px-4 py-3">
+          </div>
+
+          <div>
+            <label class="mb-2 block font-medium text-gray-700">Category *</label>
+            <select name="category" [(ngModel)]="newFood.category" required
+              class="w-full rounded-lg border border-gray-300 px-4 py-3">
+              <option value="Breakfast">Breakfast</option>
+              <option value="Lunch">Lunch</option>
+              <option value="Dinner">Dinner</option>
+              <option value="Snacks">Snacks</option>
+              <option value="Beverages">Beverages</option>
+            </select>
+          </div>
+
+          <div>
+            <label class="mb-2 block font-medium text-gray-700">Food Type *</label>
+            <select name="type" [(ngModel)]="newFood.type" required
+              class="w-full rounded-lg border border-gray-300 px-4 py-3">
+              <option value="Veg">Veg</option>
+              <option value="Non-Veg">Non-Veg</option>
+            </select>
+          </div>
+
+          <div class="md:col-span-2">
+            <label class="mb-2 block font-medium text-gray-700">Description</label>
+            <textarea name="description" [(ngModel)]="newFood.description"
+              rows="3" placeholder="Describe the food item"
+              class="w-full rounded-lg border border-gray-300 px-4 py-3"></textarea>
+          </div>
+
+          <div class="md:col-span-2">
+            <label class="mb-2 block font-medium text-gray-700">Image Path</label>
+            <input type="text" name="image" [(ngModel)]="newFood.image"
+              placeholder="assets/images/food.jpg"
+              class="w-full rounded-lg border border-gray-300 px-4 py-3">
+          </div>
+
+          <div>
+            <label class="flex items-center gap-3">
+              <input type="checkbox" name="healthy" [(ngModel)]="newFood.healthy"
+                class="h-5 w-5 accent-green-900">
+              <span class="font-medium text-gray-700">Healthy Food</span>
+            </label>
+          </div>
+
+          <div>
+            <label class="flex items-center gap-3">
+              <input type="checkbox" name="available" [(ngModel)]="newFood.available"
+                class="h-5 w-5 accent-green-900">
+              <span class="font-medium text-gray-700">Available</span>
+            </label>
+          </div>
+
+        </div>
+
+        <div class="mt-8 flex flex-wrap gap-4">
+          <button type="submit" [disabled]="saving()"
+            class="rounded-lg bg-green-950 px-7 py-3 font-semibold text-white hover:bg-green-800 disabled:opacity-50">
+            {{ saving() ? 'Saving...' : 'Save Food Item' }}
+          </button>
+
+          <button type="button" (click)="closeAddForm()"
+            class="rounded-lg border border-gray-300 px-7 py-3 font-semibold text-gray-700 hover:bg-gray-100">
+            Cancel
+          </button>
+        </div>
+      </form>
+    </div>
+
+    <!-- Edit Food Form -->
+    <div *ngIf="showEditForm"
+      class="mb-8 rounded-2xl border-2 border-green-800 bg-white p-8 shadow-lg">
+
+      <h3 class="mb-6 text-2xl font-bold text-green-950">
+        Edit Food Item #{{ editFood.id }}
+      </h3>
+
+      <form (ngSubmit)="updateFoodItem()">
+        <div class="grid grid-cols-1 gap-5 md:grid-cols-2">
+
+          <div>
+            <label class="mb-2 block font-medium text-gray-700">Food Name *</label>
+            <input type="text" name="editName" [(ngModel)]="editFood.name"
+              required
+              class="w-full rounded-lg border border-gray-300 px-4 py-3">
+          </div>
+
+          <div>
+            <label class="mb-2 block font-medium text-gray-700">Price (₹) *</label>
+            <input type="number" name="editPrice" [(ngModel)]="editFood.price"
+              min="1" required
+              class="w-full rounded-lg border border-gray-300 px-4 py-3">
+          </div>
+
+          <div>
+            <label class="mb-2 block font-medium text-gray-700">Category *</label>
+            <select name="editCategory" [(ngModel)]="editFood.category" required
+              class="w-full rounded-lg border border-gray-300 px-4 py-3">
+              <option value="Breakfast">Breakfast</option>
+              <option value="Lunch">Lunch</option>
+              <option value="Dinner">Dinner</option>
+              <option value="Snacks">Snacks</option>
+              <option value="Beverages">Beverages</option>
+            </select>
+          </div>
+
+          <div>
+            <label class="mb-2 block font-medium text-gray-700">Food Type *</label>
+            <select name="editType" [(ngModel)]="editFood.type" required
+              class="w-full rounded-lg border border-gray-300 px-4 py-3">
+              <option value="Veg">Veg</option>
+              <option value="Non-Veg">Non-Veg</option>
+            </select>
+          </div>
+
+          <div class="md:col-span-2">
+            <label class="mb-2 block font-medium text-gray-700">Description</label>
+            <textarea name="editDescription" [(ngModel)]="editFood.description"
+              rows="3"
+              class="w-full rounded-lg border border-gray-300 px-4 py-3"></textarea>
+          </div>
+
+          <div class="md:col-span-2">
+            <label class="mb-2 block font-medium text-gray-700">Image Path</label>
+            <input type="text" name="editImage" [(ngModel)]="editFood.image"
+              placeholder="assets/images/food.jpg"
+              class="w-full rounded-lg border border-gray-300 px-4 py-3">
+          </div>
+
+          <div>
+            <label class="flex items-center gap-3">
+              <input type="checkbox" name="editHealthy"
+                [(ngModel)]="editFood.healthy"
+                class="h-5 w-5 accent-green-900">
+              <span class="font-medium text-gray-700">Healthy Food</span>
+            </label>
+          </div>
+
+          <div>
+            <label class="flex items-center gap-3">
+              <input type="checkbox" name="editAvailable"
+                [(ngModel)]="editFood.available"
+                class="h-5 w-5 accent-green-900">
+              <span class="font-medium text-gray-700">Available</span>
+            </label>
+          </div>
+
+        </div>
+
+        <div class="mt-8 flex flex-wrap gap-4">
+          <button type="submit" [disabled]="saving()"
+            class="rounded-lg bg-green-950 px-7 py-3 font-semibold text-white hover:bg-green-800 disabled:opacity-50">
+            {{ saving() ? 'Updating...' : 'Update Food Item' }}
+          </button>
+
+          <button type="button" (click)="closeEditForm()"
+            class="rounded-lg border border-gray-300 px-7 py-3 font-semibold text-gray-700 hover:bg-gray-100">
+            Cancel
+          </button>
+        </div>
+      </form>
+    </div>
+
+    <!-- Loading -->
+    <div *ngIf="loading()" class="py-10 text-center text-gray-600">
+      Loading food items...
+    </div>
+
+    <!-- Empty State -->
+    <div *ngIf="!loading() && filteredFoodItems().length === 0 && !errorMessage()"
+      class="rounded-xl bg-white p-8 text-center shadow">
+      <p class="text-gray-500">No food items match your search.</p>
+    </div>
+
+    <!-- Food Table -->
+    <div *ngIf="!loading() && filteredFoodItems().length > 0"
+      class="overflow-x-auto rounded-xl bg-white shadow">
+
+      <table class="w-full text-left">
+        <thead class="bg-green-950 text-white">
+          <tr>
+            <th class="px-6 py-4">ID</th>
+            <th class="px-6 py-4">Food Name</th>
+            <th class="px-6 py-4">Category</th>
+            <th class="px-6 py-4">Type</th>
+            <th class="px-6 py-4">Price</th>
+            <th class="px-6 py-4">Availability</th>
+            <th class="px-6 py-4">Action</th>
+          </tr>
+        </thead>
+
+        <tbody>
+          <tr *ngFor="let item of filteredFoodItems()"
+            class="border-b border-gray-100 hover:bg-green-50">
+
+            <td class="px-6 py-4">{{ item.id }}</td>
+            <td class="px-6 py-4 font-semibold">{{ item.name }}</td>
+            <td class="px-6 py-4">{{ item.category }}</td>
+            <td class="px-6 py-4">{{ item.type }}</td>
+            <td class="px-6 py-4">₹{{ item.price }}</td>
+
+            <td class="px-6 py-4">
+              <span
+                [ngClass]="item.available
+                  ? 'bg-green-100 text-green-800'
+                  : 'bg-red-100 text-red-700'"
+                class="rounded-full px-3 py-1 text-sm font-medium">
+                {{ item.available ? 'Available' : 'Unavailable' }}
+              </span>
+            </td>
+
+            <td class="px-6 py-4">
+              <div class="flex gap-2">
+
+                <button type="button"
+                  (click)="openEditForm(item)"
+                  class="rounded-lg bg-blue-100 px-4 py-2 font-semibold text-blue-800 hover:bg-blue-200">
+                  Edit
+                </button>
+
+                <button type="button"
+                  (click)="deleteFoodItem(item.id)"
+                  [disabled]="deletingId === item.id"
+                  class="rounded-lg bg-red-100 px-4 py-2 font-semibold text-red-700 hover:bg-red-200 disabled:opacity-50">
+                  {{ deletingId === item.id ? 'Deleting...' : 'Delete' }}
+                </button>
+
+              </div>
+            </td>
+
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+  </main>
+</div>

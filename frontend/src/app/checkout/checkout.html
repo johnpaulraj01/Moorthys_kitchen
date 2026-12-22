@@ -1,0 +1,141 @@
+
+
+<section class="checkout-section">
+
+  @if (orderPlaced()) {
+  <div class="checkout-container success-message">
+    <h2>🎉 Order Placed Successfully!</h2>
+    <p>Thank you for ordering from Moorthys Cloud Kitchen.</p>
+    <p>We have received your order details.</p>
+  </div>
+} @else {
+
+  <div class="checkout-container">
+
+    <h2>Complete Your Order</h2>
+
+    <div class="order-summary">
+  <h3>Your Order Summary</h3>
+
+  @for (entry of cartItems(); track entry.item.id) {
+    <div class="order-item">
+      <div>
+        <strong>{{ entry.item.name }}</strong>
+        <p>Quantity: {{ entry.quantity }}</p>
+      </div>
+
+      <strong>₹{{ entry.item.price * entry.quantity }}</strong>
+    </div>
+  } @empty {
+    <p>Your cart is empty.</p>
+  }
+
+  <div class="order-total">
+    <strong>Total Amount</strong>
+    <strong>₹{{ cartTotal() }}</strong>
+  </div>
+</div>
+
+    <p>Enter your details below.</p>
+
+    <form #checkoutForm="ngForm" (ngSubmit)="placeOrder()">
+
+      <label>Customer Name</label>
+        <input
+      type="text"
+      name="customerName"
+      #nameField="ngModel"
+      [ngModel]="customerName()"
+      (ngModelChange)="customerName.set($event)"
+      placeholder="Enter your name"
+      required
+      minlength="3"
+    >
+      @if (nameField.invalid && nameField.touched) {
+        <small class="error-message">
+          Please enter your name (at least 3 characters).
+        </small>
+      }
+
+      <label>Mobile Number</label>
+       <input
+  type="tel"
+  name="phone"
+  #phoneField="ngModel"
+  [ngModel]="phone()"
+  (ngModelChange)="phone.set($event)"
+  placeholder="Enter your 10-digit mobile number"
+  pattern="[0-9]{10}"
+  minlength="10"
+  maxlength="10"
+  inputmode="numeric"
+  required
+>
+      @if (phoneField.invalid && phoneField.touched) {
+  <small class="error-message">
+    Please enter a valid 10-digit mobile number.
+  </small>
+} 
+
+
+      <label>Order Type</label>
+
+      <select
+        name="orderType"
+        [ngModel]="orderType()"
+        (ngModelChange)="orderType.set($event)"
+      >
+        <option value="Delivery">Home Delivery</option>
+        <option value="Takeaway">Takeaway</option>
+      </select>
+
+      @if (orderType() === 'Delivery') {
+  <label>Delivery Address</label>
+
+  <textarea
+    name="address"
+    #addressField="ngModel"
+    [ngModel]="address()"
+    (ngModelChange)="address.set($event)"
+    (blur)="addressField.control.markAsTouched()"
+    placeholder="Enter your full delivery address"
+    required
+    minlength="10"
+  ></textarea>
+
+ 
+
+  @if (addressField.invalid) {
+  <small class="error-message">
+    @if (addressField.errors?.['required']) {
+      Delivery address is required.
+    } @else if (addressField.errors?.['minlength']) {
+      Please enter at least 10 characters.
+    }
+  </small>
+}
+}
+
+      <label>Payment Method</label>
+
+      <select
+        name="paymentMethod"
+        [ngModel]="paymentMethod()"
+        (ngModelChange)="paymentMethod.set($event)"
+      >
+        <option value="COD">Cash on Delivery</option>
+        <option value="Online">Online Payment</option>
+      </select>
+
+      <button 
+      type="submit" [disabled]="checkoutForm.invalid || cartItems().length === 0"
+>
+Place Order
+</button>
+
+    </form>
+
+  </div>
+}
+
+</section>
