@@ -18,6 +18,8 @@ export class CustomerResetPassword {
   loading = signal(false);
   message = signal('');
   error = signal('');
+  showPassword = signal(false);
+  showConfirmPassword = signal(false);
 
   submit(): void {
     this.error.set('');

@@ -50,6 +50,7 @@ export class CustomerHome implements OnInit {
   authEmail = '';
   authPhone = '';
   authPassword = '';
+  showAuthPassword = signal(false);
 
   readCustomerSession(): CustomerAuthResponse | null {
     const value = sessionStorage.getItem('customer');

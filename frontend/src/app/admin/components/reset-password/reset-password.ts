@@ -29,6 +29,8 @@ export class ResetPassword {
   successMessage = '';
 
   loading = false;
+  showNewPassword = false;
+  showConfirmPassword = false;
 
   constructor() {
     this.token = this.route.snapshot.queryParamMap.get('token') ?? '';

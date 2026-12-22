@@ -58,7 +58,13 @@
         <label>Email address</label>
         <input type="email" name="authEmail" [(ngModel)]="authEmail" required>
         <label>Password</label>
-        <input type="password" name="authPassword" [(ngModel)]="authPassword" minlength="8" required>
+        <div class="password-field">
+          <input [type]="showAuthPassword() ? 'text' : 'password'" name="authPassword" [(ngModel)]="authPassword" minlength="8" required>
+          <button type="button" class="password-toggle" (click)="showAuthPassword.set(!showAuthPassword())"
+            [attr.aria-label]="showAuthPassword() ? 'Hide password' : 'Show password'">
+            {{ showAuthPassword() ? 'Hide' : 'Show' }}
+          </button>
+        </div>
 
         @if (authError()) { <p class="auth-error">{{ authError() }}</p> }
 

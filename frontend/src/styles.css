@@ -90,6 +90,32 @@
   outline: none;
 }
 
+.password-field {
+  position: relative;
+  width: 100%;
+}
+
+.password-field input {
+  width: 100%;
+  padding-right: 68px;
+}
+
+.password-toggle {
+  position: absolute;
+  right: 8px;
+  top: 50%;
+  transform: translateY(-50%);
+  min-width: 52px;
+  padding: 7px 8px;
+  border: 0;
+  border-radius: 7px;
+  background: transparent;
+  color: #234a25;
+  font-size: 12px;
+  font-weight: 800;
+  cursor: pointer;
+}
+
 .auth-card input:focus,
 .auth-modal input:focus {
   border-color: #234a25;
