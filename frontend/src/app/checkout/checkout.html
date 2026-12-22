@@ -124,13 +124,17 @@
         (ngModelChange)="paymentMethod.set($event)"
       >
         <option value="COD">Cash on Delivery</option>
-        <option value="Online">Online Payment</option>
+        <option value="Online">Stripe Online Payment</option>
       </select>
 
+      @if (orderError()) {
+        <p class="error-message">{{ orderError() }}</p>
+      }
+
       <button 
-      type="submit" [disabled]="checkoutForm.invalid || cartItems().length === 0"
+      type="submit" [disabled]="checkoutForm.invalid || cartItems().length === 0 || placingOrder()"
 >
-Place Order
+{{ placingOrder() ? 'Placing Order...' : 'Place Order' }}
 </button>
 
     </form>

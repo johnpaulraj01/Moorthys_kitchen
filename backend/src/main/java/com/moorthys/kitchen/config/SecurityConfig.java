@@ -98,6 +98,9 @@ public class SecurityConfig {
                                 "/api/auth/reset-password"
                         ).permitAll()
                         .requestMatchers(HttpMethod.GET, "/api/menu/**").permitAll()
+                        .requestMatchers(HttpMethod.POST, "/api/orders").permitAll()
+                        .requestMatchers(HttpMethod.GET, "/api/orders/{id}").permitAll()
+                        .requestMatchers(HttpMethod.GET, "/api/orders/*/payment-status").permitAll()
                         .requestMatchers(HttpMethod.GET, "/api/restaurant/**").permitAll()
                         .requestMatchers(HttpMethod.GET, "/api/test").permitAll()
 
@@ -112,6 +115,8 @@ public class SecurityConfig {
                         .requestMatchers(HttpMethod.PUT, "/api/menu/**")
                         .hasAnyRole("OWNER", "STAFF")
                         .requestMatchers(HttpMethod.DELETE, "/api/menu/**")
+                        .hasAnyRole("OWNER", "STAFF")
+                        .requestMatchers("/api/admin/orders/**")
                         .hasAnyRole("OWNER", "STAFF")
 
                         .anyRequest().authenticated()

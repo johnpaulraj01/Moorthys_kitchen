@@ -26,6 +26,10 @@
 </header>
 
 <main>
+  @if (paymentMessage()) {
+    <div class="payment-message">{{ paymentMessage() }}</div>
+  }
+
   <section class="hero" id="home">
     <div class="hero-content">
       <p class="eyebrow">HOMELY TASTE · MADE FRESH WITH CARE</p>
@@ -61,8 +65,16 @@
     </div>
 
     <div class="filters">
+      <input
+        type="search"
+        [value]="searchQuery()"
+        (input)="searchQuery.set($any($event.target).value)"
+        placeholder="Search dishes"
+        class="menu-search"
+      >
+
       <div class="category-filters">
-        @for (category of categories; track category) {
+        @for (category of categories(); track category) {
           <button
             type="button"
             class="filter-button"
@@ -125,9 +137,10 @@
               <button
                 type="button"
                 (click)="addToCart(item)"
+                  [disabled]="item.available === false"
                 [attr.aria-label]="'Add ' + item.name + ' to cart'"
               >
-                + Add
+                  {{ item.available === false ? 'Unavailable' : '+ Add' }}
               </button>
             </div>
           </div>

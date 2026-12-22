@@ -64,6 +64,11 @@
   cursor: pointer;
 }
 
+.checkout-container button:disabled {
+  background: #a6aa9f;
+  cursor: not-allowed;
+}
+
 .order-summary {
   margin: 25px 0;
   padding: 20px;

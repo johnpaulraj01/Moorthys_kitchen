@@ -2,6 +2,7 @@
 import { Component, computed, signal, inject, OnInit } from '@angular/core';
 import { Checkout } from '../../checkout/checkout';
 import { FoodService } from '../../services/food';
+import { OrderService } from '../../services/order';
 
 interface FoodItem {
   id: number;
@@ -12,6 +13,7 @@ interface FoodItem {
   price: number;
   image: string;
   healthy: boolean;
+  available: boolean;
 }
 
 @Component({
@@ -22,13 +24,44 @@ interface FoodItem {
 })
 export class CustomerHome implements OnInit {
   private foodService = inject(FoodService);
+  private orderService = inject(OrderService);
 
   ngOnInit() {
     this.loadDatabaseMenu();
+    this.checkPaymentReturn();
   }
 
   showCheckout = signal(false);
   readonly databaseMenu = signal<any[]>([]);
+  readonly paymentMessage = signal('');
+
+  checkPaymentReturn(): void {
+    const params = new URLSearchParams(window.location.search);
+    const payment = params.get('payment');
+    const orderId = Number(params.get('orderId'));
+
+    if (!payment || !orderId) return;
+
+    if (payment === 'cancelled') {
+      this.paymentMessage.set('Payment was cancelled. You can place the order again.');
+      return;
+    }
+
+    if (payment === 'success') {
+      this.orderService.getPaymentStatus(orderId).subscribe({
+        next: status => {
+          this.paymentMessage.set(
+            status.paymentStatus === 'PAID'
+              ? 'Payment confirmed. Your order has been placed.'
+              : 'Payment is being confirmed.'
+          );
+        },
+        error: () => {
+          this.paymentMessage.set('Unable to confirm payment status.');
+        }
+      });
+    }
+  }
 
   loadDatabaseMenu() {
     this.foodService.getAllFoodItems().subscribe({
@@ -42,91 +75,20 @@ export class CustomerHome implements OnInit {
     });
   }
 
-  readonly categories = [
-    'All',
-    'Idli',
-    'Dosa',
-    'Chapati',
-    'Fried Rice',
-    'Pasta'
-  ];
-
   readonly selectedCategory = signal('All');
   readonly selectedType = signal('All');
+  readonly searchQuery = signal('');
   readonly cart = signal<{ item: FoodItem; quantity: number }[]>([]);
 
-  readonly menu: FoodItem[] = [
-    {
-      id: 1, name: 'Classic Idli', category: 'Idli', type: 'Veg',
-      description: 'Soft idli, a South Indian favourite.',
-      price: 40,
-      image: 'https://images.unsplash.com/photo-1589301760014-d929f3979dbc?auto=format&fit=crop&w=600&q=80',
-      healthy: false
-    },
-    {
-      id: 2, name: 'Millet Idli', category: 'Idli', type: 'Veg',
-      description: 'A millet-based alternative.', price: 60,
-      image: 'https://images.unsplash.com/photo-1589301760014-d929f3979dbc?auto=format&fit=crop&w=600&q=80',
-      healthy: true
-    },
-    {
-      id: 3, name: 'Classic Dosa', category: 'Dosa', type: 'Veg',
-      description: 'Golden, crispy South Indian dosa.', price: 60,
-      image: 'https://images.unsplash.com/photo-1668236543090-82eba5ee5976?auto=format&fit=crop&w=600&q=80',
-      healthy: false
-    },
-    {
-      id: 4, name: 'Millet Dosa', category: 'Dosa', type: 'Veg',
-      description: 'A wholesome millet dosa option.', price: 80,
-      image: 'https://images.unsplash.com/photo-1668236543090-82eba5ee5976?auto=format&fit=crop&w=600&q=80',
-      healthy: true
-    },
-    {
-      id: 5, name: 'Multigrain Chapati', category: 'Chapati', type: 'Veg',
-      description: 'Chapati made with mixed grains.', price: 60,
-      image: 'https://images.unsplash.com/photo-1565557623262-b51c2513a641?auto=format&fit=crop&w=600&q=80',
-      healthy: true
-    },
-    {
-      id: 6, name: 'Veg Fried Rice', category: 'Fried Rice', type: 'Veg',
-      description: 'Rice tossed with vegetables.', price: 100,
-      image: 'https://images.unsplash.com/photo-1603133872878-684f208fb84b?auto=format&fit=crop&w=600&q=80',
-      healthy: false
-    },
-    {
-      id: 7, name: 'Millet Fried Rice', category: 'Fried Rice', type: 'Veg',
-      description: 'A millet-based rice alternative.', price: 130,
-      image: 'https://images.unsplash.com/photo-1603133872878-684f208fb84b?auto=format&fit=crop&w=600&q=80',
-      healthy: true
-    },
-    {
-      id: 8, name: 'Chicken Fried Rice', category: 'Fried Rice', type: 'Non-Veg',
-      description: 'Fried rice with chicken.', price: 150,
-      image: 'https://images.unsplash.com/photo-1603133872878-684f208fb84b?auto=format&fit=crop&w=600&q=80',
-      healthy: false
-    },
-    {
-      id: 9, name: 'Red Sauce Pasta', category: 'Pasta', type: 'Veg',
-      description: 'Pasta with tomato-based sauce.', price: 120,
-      image: 'https://images.unsplash.com/photo-1473093295043-cdd812d0e601?auto=format&fit=crop&w=600&q=80',
-      healthy: false
-    },
-    {
-      id: 10, name: 'White Sauce Pasta', category: 'Pasta', type: 'Veg',
-      description: 'Creamy white sauce pasta.', price: 140,
-      image: 'https://images.unsplash.com/photo-1473093295043-cdd812d0e601?auto=format&fit=crop&w=600&q=80',
-      healthy: false
-    },
-    {
-      id: 11, name: 'Chicken Pasta', category: 'Pasta', type: 'Non-Veg',
-      description: 'Pasta with chicken.', price: 170,
-      image: 'https://images.unsplash.com/photo-1473093295043-cdd812d0e601?auto=format&fit=crop&w=600&q=80',
-      healthy: false
-    }
-  ];
+  readonly categories = computed(() => [
+    'All',
+    ...Array.from(new Set(this.databaseMenu().map(item => item.category)))
+  ]);
 
   readonly filteredMenu = computed(() =>
-    this.menu.filter(item =>
+    this.databaseMenu().filter(item =>
+      item.available !== false &&
+      item.name?.toLowerCase().includes(this.searchQuery().trim().toLowerCase()) &&
       (this.selectedCategory() === 'All' ||
         item.category === this.selectedCategory()) &&
       (this.selectedType() === 'All' ||
