@@ -17,6 +17,9 @@ public class AdminUser {
     @Column(nullable = false, unique = true)
     private String email;
 
+    @Column(length = 20)
+    private String phone;
+
     @Column(nullable = false)
     private String password;
 
@@ -48,6 +51,14 @@ public class AdminUser {
 
     public void setEmail(String email) {
         this.email = email;
+    }
+
+    public String getPhone() {
+        return phone;
+    }
+
+    public void setPhone(String phone) {
+        this.phone = phone;
     }
 
     public String getPassword() {

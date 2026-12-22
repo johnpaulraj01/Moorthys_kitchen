@@ -29,6 +29,7 @@ export class AdminLogin {
 
     this.authService.login({
       email: this.email,
+      identifier: this.email,
       password: this.password
     }).subscribe({
 

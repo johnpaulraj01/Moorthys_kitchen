@@ -5,6 +5,7 @@ import { Observable } from 'rxjs';
 
 export interface LoginRequest {
   email: string;
+  identifier?: string;
   password: string;
 }
 

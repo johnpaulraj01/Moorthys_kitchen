@@ -22,7 +22,10 @@ public class CustomUserDetailsService implements UserDetailsService {
     public UserDetails loadUserByUsername(String email)
             throws UsernameNotFoundException {
 
-        AdminUser adminUser = adminUserRepository.findByEmail(email)
+        String identifier = email == null ? "" : email.trim();
+        AdminUser adminUser = (identifier.matches("[0-9]{10}")
+                ? adminUserRepository.findByPhone(identifier)
+                : adminUserRepository.findByEmail(identifier))
                 .orElseThrow(() ->
                         new UsernameNotFoundException("User not found"));
 

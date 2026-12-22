@@ -23,6 +23,11 @@ public class AuthService {
     }
 
     public LoginResponse login(LoginRequest request) {
+        String identifier = request.getIdentifier();
+        if (identifier == null || identifier.isBlank()) {
+            identifier = request.getEmail();
+        }
+        request.setEmail(identifier == null ? "" : identifier.trim());
 
         Authentication authentication =
                 authenticationManager.authenticate(

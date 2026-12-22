@@ -10,6 +10,8 @@ public interface AdminUserRepository extends JpaRepository<AdminUser, Long> {
 
     Optional<AdminUser> findByEmail(String email);
 
+    Optional<AdminUser> findByPhone(String phone);
+
     boolean existsByEmail(String email);
 
     List<AdminUser> findByRole(String role);

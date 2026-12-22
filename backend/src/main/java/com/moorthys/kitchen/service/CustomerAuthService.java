@@ -19,6 +19,7 @@ import java.security.SecureRandom;
 import java.time.LocalDateTime;
 import java.util.Base64;
 import java.util.HexFormat;
+import java.util.Optional;
 
 @Service
 public class CustomerAuthService {
@@ -63,10 +64,12 @@ public class CustomerAuthService {
 
     @Transactional(readOnly = true)
     public CustomerAuthResponse login(CustomerAuthRequest request) {
-        Customer customer = customerRepository.findByEmail(
-                        request.email().trim().toLowerCase())
-                .orElseThrow(() -> new ResponseStatusException(
-                        HttpStatus.UNAUTHORIZED, "Invalid email or password"));
+        String identifier = request.email() == null ? "" : request.email().trim();
+        Optional<Customer> customerMatch = identifier.matches("[0-9]{10}")
+                ? customerRepository.findByPhone(identifier)
+                : customerRepository.findByEmail(identifier.toLowerCase());
+        Customer customer = customerMatch.orElseThrow(() -> new ResponseStatusException(
+                HttpStatus.UNAUTHORIZED, "Invalid email, mobile number or password"));
         if (!Boolean.TRUE.equals(customer.getActive())
                 || !passwordEncoder.matches(request.password(), customer.getPassword())) {
             throw new ResponseStatusException(
