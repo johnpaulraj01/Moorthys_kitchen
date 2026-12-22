@@ -135,13 +135,37 @@ export class CustomerHome implements OnInit {
   loadDatabaseMenu() {
     this.foodService.getAllFoodItems().subscribe({
       next: (data) => {
-        this.databaseMenu.set(data);
+        this.databaseMenu.set(data.map((item: any) => ({
+          ...item,
+          available: item.available ?? true,
+          image: item.image || this.getDefaultFoodImage(item.category, item.type)
+        })));
         console.log('Database Menu:', data);
       },
       error: (error) => {
         console.error('Failed to load menu:', error);
       }
     });
+  }
+
+  getDefaultFoodImage(category: string, type: string): string {
+    const cat = (category || '').toLowerCase();
+    if (cat.includes('dosa')) {
+      return 'https://images.unsplash.com/photo-1668236543090-82eba5ee5976?auto=format&fit=crop&w=800&q=85';
+    }
+    if (cat.includes('idli')) {
+      return 'https://images.unsplash.com/photo-1589301760014-d929f3979dbc?auto=format&fit=crop&w=800&q=85';
+    }
+    if (cat.includes('rice') || cat.includes('biryani')) {
+      return 'https://images.unsplash.com/photo-1563379926898-05f4575a45d8?auto=format&fit=crop&w=800&q=85';
+    }
+    if (cat.includes('pasta')) {
+      return 'https://images.unsplash.com/photo-1473093295043-cdd812d0e601?auto=format&fit=crop&w=800&q=85';
+    }
+    if (type === 'Non-Veg') {
+      return 'https://images.unsplash.com/photo-1603894584373-5ac82b2ae398?auto=format&fit=crop&w=800&q=85';
+    }
+    return 'https://images.unsplash.com/photo-1547592180-85f173990554?auto=format&fit=crop&w=800&q=85';
   }
 
   readonly selectedCategory = signal('All');

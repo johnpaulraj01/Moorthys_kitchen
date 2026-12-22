@@ -36,6 +36,11 @@
   </div>
 </header>
 
+<div class="location-strip">
+  <span>Delivering across Puducherry</span>
+  <strong>Advance booking recommended · Minimum order ₹99</strong>
+</div>
+
 @if (authOpen()) {
   <div class="auth-modal-backdrop" (click)="authOpen.set(false)">
     <div class="auth-modal" (click)="$event.stopPropagation()">
@@ -94,7 +99,7 @@
   <section class="hero" id="home">
     <div class="hero-content">
       <p class="eyebrow">HOMELY TASTE · MADE FRESH WITH CARE</p>
-      <h1>Good Food.<br>Our Tradition.</h1>
+      <h1>Good Food.<br><span>Our Tradition.</span></h1>
 
       <p class="hero-description">
         Discover delicious South Indian favourites, wholesome millet
@@ -115,6 +120,10 @@
         src="https://images.unsplash.com/photo-1546069901-ba9599a7e63c?auto=format&fit=crop&w=1000&q=85"
         alt="Freshly prepared food"
       >
+      <div class="delivery-card">
+        <strong>30–45 min</strong>
+        <span>Fresh & fast delivery</span>
+      </div>
     </div>
   </section>
 
@@ -181,10 +190,16 @@
       @for (item of filteredMenu(); track item.id) {
         <article class="food-card">
           <img [src]="item.image" [alt]="item.name">
+          <span class="food-badge">
+            {{ item.healthy ? 'Healthy choice' : 'Chef special' }}
+          </span>
 
           <div class="food-info">
             <div class="food-labels">
-              <span>{{ item.type }}</span>
+              <span [class.veg-dot]="item.type === 'Veg'"
+                [class.non-veg-dot]="item.type === 'Non-Veg'">
+                {{ item.type === 'Veg' ? '● VEG' : '● NON-VEG' }}
+              </span>
               @if (item.healthy) {
                 <span class="healthy-label">Healthier choice</span>
               }
@@ -192,6 +207,10 @@
 
             <h3>{{ item.name }}</h3>
             <p>{{ item.description }}</p>
+            <div class="food-meta">
+              <strong>4.5 ★</strong>
+              <span>25–35 min</span>
+            </div>
 
             <div class="food-bottom">
               <strong>₹{{ item.price }}</strong>
