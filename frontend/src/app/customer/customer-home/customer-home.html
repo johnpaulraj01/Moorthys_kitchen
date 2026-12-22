@@ -20,10 +20,59 @@
     <a href="#contact">Contact</a>
   </nav>
 
-  <a href="#cart" class="cart-button">
-    🛒 Cart ({{ cartCount() }})
-  </a>
+  <div class="header-actions">
+    @if (customer()) {
+      <button type="button" class="account-button" (click)="logoutCustomer()">
+        Hi, {{ customer()?.name }} · Logout
+      </button>
+    } @else {
+      <button type="button" class="account-button" (click)="openAuth('login')">
+        Sign in
+      </button>
+    }
+    <a href="#cart" class="cart-button">
+      Cart · {{ cartCount() }}
+    </a>
+  </div>
 </header>
+
+@if (authOpen()) {
+  <div class="auth-modal-backdrop" (click)="authOpen.set(false)">
+    <div class="auth-modal" (click)="$event.stopPropagation()">
+      <button type="button" class="auth-close" (click)="authOpen.set(false)">×</button>
+      <p class="auth-kicker">Welcome to Moorthys</p>
+      <h2>{{ authMode() === 'login' ? 'Sign in to order' : 'Create your account' }}</h2>
+
+      <div class="auth-tabs">
+        <button type="button" [class.active]="authMode() === 'login'" (click)="authMode.set('login')">Sign in</button>
+        <button type="button" [class.active]="authMode() === 'register'" (click)="authMode.set('register')">Create account</button>
+      </div>
+
+      <form (ngSubmit)="submitCustomerAuth()">
+        @if (authMode() === 'register') {
+          <label>Full name</label>
+          <input type="text" name="authName" [(ngModel)]="authName" minlength="3" required>
+          <label>Phone number</label>
+          <input type="tel" name="authPhone" [(ngModel)]="authPhone" pattern="[0-9]{10}" maxlength="10" required>
+        }
+        <label>Email address</label>
+        <input type="email" name="authEmail" [(ngModel)]="authEmail" required>
+        <label>Password</label>
+        <input type="password" name="authPassword" [(ngModel)]="authPassword" minlength="8" required>
+
+        @if (authError()) { <p class="auth-error">{{ authError() }}</p> }
+
+        <button type="submit" [disabled]="authLoading()">
+          {{ authLoading() ? 'Please wait...' : (authMode() === 'login' ? 'Sign in' : 'Create account') }}
+        </button>
+      </form>
+
+      @if (authMode() === 'login') {
+        <a class="auth-link" href="/customer/forgot-password">Forgot password?</a>
+      }
+    </div>
+  </div>
+}
 
 <main>
   @if (paymentMessage()) {

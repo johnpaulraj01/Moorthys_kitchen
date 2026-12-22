@@ -5,6 +5,9 @@ import { AdminDashboard } from './admin/components/admin-dashboard/admin-dashboa
 import { ResetPassword } from './admin/components/reset-password/reset-password';
 import { MenuManagement } from './admin/components/menu-management/menu-management';
 import { CustomerHome } from './customer/customer-home/customer-home';
+import { ForgotPassword } from './admin/components/forgot-password/forgot-password';
+import { CustomerForgotPassword } from './customer/customer-forgot-password/customer-forgot-password';
+import { CustomerResetPassword } from './customer/customer-reset-password/customer-reset-password';
 import { authGuard } from './admin/guards/auth.guard';
 
 export const routes: Routes = [
@@ -14,6 +17,7 @@ export const routes: Routes = [
     path: 'admin',
     children: [
       { path: 'login', component: AdminLogin },
+      { path: 'forgot-password', component: ForgotPassword },
       { path: 'reset-password', component: ResetPassword },
 
       {
@@ -29,6 +33,8 @@ export const routes: Routes = [
       }
     ]
   },
+  { path: 'customer/forgot-password', component: CustomerForgotPassword },
+  { path: 'customer/reset-password', component: CustomerResetPassword },
 
   { path: '**', redirectTo: '' }
 ];

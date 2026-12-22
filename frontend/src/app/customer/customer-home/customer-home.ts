@@ -1,8 +1,10 @@
 
 import { Component, computed, signal, inject, OnInit } from '@angular/core';
+import { FormsModule } from '@angular/forms';
 import { Checkout } from '../../checkout/checkout';
 import { FoodService } from '../../services/food';
 import { OrderService } from '../../services/order';
+import { CustomerAuthResponse, CustomerAuthService } from '../../services/customer-auth';
 
 interface FoodItem {
   id: number;
@@ -18,13 +20,14 @@ interface FoodItem {
 
 @Component({
   selector: 'app-customer-home',
-  imports: [Checkout],
+  imports: [Checkout, FormsModule],
   templateUrl: './customer-home.html',
   styleUrl: './customer-home.css'
 })
 export class CustomerHome implements OnInit {
   private foodService = inject(FoodService);
   private orderService = inject(OrderService);
+  private customerAuth = inject(CustomerAuthService);
 
   ngOnInit() {
     this.loadDatabaseMenu();
@@ -34,6 +37,69 @@ export class CustomerHome implements OnInit {
   showCheckout = signal(false);
   readonly databaseMenu = signal<any[]>([]);
   readonly paymentMessage = signal('');
+  readonly authOpen = signal(false);
+  readonly authMode = signal<'login' | 'register'>('login');
+  readonly customer = signal<CustomerAuthResponse | null>(
+    this.readCustomerSession()
+  );
+  readonly authError = signal('');
+  readonly authLoading = signal(false);
+  authName = '';
+  authEmail = '';
+  authPhone = '';
+  authPassword = '';
+
+  readCustomerSession(): CustomerAuthResponse | null {
+    const value = sessionStorage.getItem('customer');
+    return value ? JSON.parse(value) : null;
+  }
+
+  openAuth(mode: 'login' | 'register'): void {
+    this.authMode.set(mode);
+    this.authOpen.set(true);
+    this.authError.set('');
+  }
+
+  logoutCustomer(): void {
+    sessionStorage.removeItem('customer');
+    this.customer.set(null);
+  }
+
+  submitCustomerAuth(): void {
+    this.authError.set('');
+    this.authLoading.set(true);
+
+    if (this.authMode() === 'register') {
+      this.customerAuth.register({
+        name: this.authName,
+        email: this.authEmail,
+        phone: this.authPhone,
+        password: this.authPassword
+      }).subscribe({
+        next: customer => this.finishCustomerAuth(customer),
+        error: error => this.finishCustomerAuthError(error)
+      });
+    } else {
+      this.customerAuth.login(this.authEmail, this.authPassword).subscribe({
+        next: customer => this.finishCustomerAuth(customer),
+        error: error => this.finishCustomerAuthError(error)
+      });
+    }
+  }
+
+  private finishCustomerAuth(customer: CustomerAuthResponse): void {
+    sessionStorage.setItem('customer', JSON.stringify(customer));
+    this.customer.set(customer);
+    this.authLoading.set(false);
+    this.authOpen.set(false);
+  }
+
+  private finishCustomerAuthError(error: any): void {
+    this.authLoading.set(false);
+    this.authError.set(
+      error.error?.message || 'Unable to complete account authentication.'
+    );
+  }
 
   checkPaymentReturn(): void {
     const params = new URLSearchParams(window.location.search);

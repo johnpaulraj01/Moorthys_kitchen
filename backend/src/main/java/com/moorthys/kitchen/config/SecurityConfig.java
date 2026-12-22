@@ -100,6 +100,7 @@ public class SecurityConfig {
                         .requestMatchers(HttpMethod.GET, "/api/menu/**").permitAll()
                         .requestMatchers(HttpMethod.POST, "/api/orders").permitAll()
                         .requestMatchers(HttpMethod.GET, "/api/orders/{id}").permitAll()
+                        .requestMatchers("/api/customer/auth/**").permitAll()
                         .requestMatchers(HttpMethod.GET, "/api/orders/*/payment-status").permitAll()
                         .requestMatchers(HttpMethod.GET, "/api/restaurant/**").permitAll()
                         .requestMatchers(HttpMethod.GET, "/api/test").permitAll()

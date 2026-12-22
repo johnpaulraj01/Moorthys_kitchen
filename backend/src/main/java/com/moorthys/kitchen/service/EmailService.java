@@ -44,4 +44,34 @@ public class EmailService {
             mailSender.send(message);
         }
     }
+
+    public void sendAdminPasswordResetEmail(String recipientEmail, String resetLink) {
+        SimpleMailMessage message = new SimpleMailMessage();
+        message.setFrom(senderEmail);
+        message.setTo(recipientEmail);
+        message.setSubject("Moorthys Cloud Kitchen - Admin Password Reset");
+        message.setText(
+                "A password reset was requested for your Moorthys admin account.\n\n"
+                        + "Use this secure link to reset the password:\n\n"
+                        + resetLink
+                        + "\n\nThis link expires in 15 minutes and can only be used once.\n"
+                        + "If you did not request this, ignore this email."
+        );
+        mailSender.send(message);
+    }
+
+    public void sendCustomerPasswordResetEmail(String recipientEmail, String resetLink) {
+        SimpleMailMessage message = new SimpleMailMessage();
+        message.setFrom(senderEmail);
+        message.setTo(recipientEmail);
+        message.setSubject("Moorthys Cloud Kitchen - Password Reset");
+        message.setText(
+                "A password reset was requested for your Moorthys account.\n\n"
+                        + "Use this secure link to reset your password:\n\n"
+                        + resetLink
+                        + "\n\nThis link expires in 15 minutes and can only be used once.\n"
+                        + "If you did not request this, ignore this email."
+        );
+        mailSender.send(message);
+    }
 }

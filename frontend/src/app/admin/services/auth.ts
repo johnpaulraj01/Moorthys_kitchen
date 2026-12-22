@@ -42,4 +42,12 @@ export class AuthService {
       { responseType: 'text' }
     );
   }
+
+  forgotPassword(email: string): Observable<string> {
+    return this.http.post(
+      `${this.apiUrl}/forgot-password`,
+      { email },
+      { responseType: 'text' }
+    );
+  }
 }

@@ -46,8 +46,7 @@ public class OwnerPasswordRecoveryService {
     @Transactional
     public void requestPasswordReset(String email) {
 
-        AdminUser owner = adminRepository.findByEmail(email)
-                .filter(user -> "OWNER".equals(user.getRole()))
+        AdminUser owner = adminRepository.findByEmail(email.trim())
                 .filter(user -> Boolean.TRUE.equals(user.getActive()))
                 .orElse(null);
 
@@ -78,7 +77,7 @@ public class OwnerPasswordRecoveryService {
 
         String link = resetUrl + "?token=" + token;
 
-        emailService.sendOwnerPasswordResetEmail(link);
+        emailService.sendAdminPasswordResetEmail(owner.getEmail(), link);
     }
 
     @Transactional
@@ -107,8 +106,7 @@ public class OwnerPasswordRecoveryService {
                 new IllegalArgumentException("Owner account not found")
         );
 
-        if (!"OWNER".equals(owner.getRole())
-                || !Boolean.TRUE.equals(owner.getActive())) {
+        if (!Boolean.TRUE.equals(owner.getActive())) {
 
             throw new IllegalArgumentException(
                     "Owner account is not active"
