@@ -99,8 +99,32 @@ export class CustomerHome implements OnInit {
 
   private finishCustomerAuthError(error: any): void {
     this.authLoading.set(false);
+
+    if (error.status === 0) {
+      this.authError.set('Cannot connect to the server. Please ensure the backend is running.');
+      return;
+    }
+    if (error.status === 401) {
+      this.authError.set('Invalid email or password.');
+      return;
+    }
+    if (error.status === 409) {
+      this.authError.set('An account already exists with this email.');
+      return;
+    }
+    if (error.status === 400) {
+      this.authError.set(
+        error.error?.message ||
+        error.error?.title ||
+        'Please enter a valid email, password, and other account details.'
+      );
+      return;
+    }
+
     this.authError.set(
-      error.error?.message || 'Unable to complete account authentication.'
+      error.error?.message ||
+      error.error?.detail ||
+      'Unable to complete account authentication.'
     );
   }
 
