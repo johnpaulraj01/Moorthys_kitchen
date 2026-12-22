@@ -283,6 +283,27 @@ nav a:hover {
   font-weight: bold;
 }
 
+.cart-toast {
+  position: fixed;
+  z-index: 120;
+  right: 24px;
+  bottom: 24px;
+  max-width: calc(100vw - 48px);
+  padding: 14px 18px;
+  border: 1px solid #b9d7ba;
+  border-radius: 10px;
+  background: #234a25;
+  color: white;
+  box-shadow: 0 14px 40px rgba(35, 74, 37, 0.24);
+  font-weight: 700;
+  animation: cart-toast-in 180ms ease-out;
+}
+
+@keyframes cart-toast-in {
+  from { transform: translateY(10px); opacity: 0; }
+  to { transform: translateY(0); opacity: 1; }
+}
+
 .category-filters,
 .food-type-filters {
   display: flex;

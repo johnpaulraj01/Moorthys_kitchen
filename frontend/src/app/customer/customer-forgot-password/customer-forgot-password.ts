@@ -13,18 +13,22 @@ export class CustomerForgotPassword {
   email = '';
   loading = signal(false);
   message = signal('');
+  error = signal('');
 
   submit(): void {
     this.loading.set(true);
     this.message.set('');
+    this.error.set('');
     this.authService.forgotPassword(this.email.trim()).subscribe({
       next: response => {
         this.loading.set(false);
         this.message.set(response);
       },
-      error: () => {
+      error: error => {
         this.loading.set(false);
-        this.message.set('If the account exists, a password reset link will be sent.');
+        this.error.set(
+          error.error?.message || 'Could not send the reset email. Check the SMTP configuration.'
+        );
       }
     });
   }

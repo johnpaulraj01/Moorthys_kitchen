@@ -104,6 +104,7 @@ public class SecurityConfig {
                         .requestMatchers(HttpMethod.GET, "/api/orders/*/payment-status").permitAll()
                         .requestMatchers(HttpMethod.GET, "/api/restaurant/**").permitAll()
                         .requestMatchers(HttpMethod.GET, "/api/test").permitAll()
+                        .requestMatchers("/error").permitAll()
 
                         .requestMatchers(
                                 "/api/admin/staff",

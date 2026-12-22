@@ -30,10 +30,10 @@ export class ForgotPassword {
         this.loading.set(false);
         this.message.set(response);
       },
-      error: () => {
+      error: error => {
         this.loading.set(false);
-        this.message.set(
-          'If the account exists, a password reset link will be sent.'
+        this.error.set(
+          error.error?.message || 'Could not send the reset email. Check the SMTP configuration.'
         );
       }
     });

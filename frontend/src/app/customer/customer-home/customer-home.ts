@@ -37,6 +37,8 @@ export class CustomerHome implements OnInit {
   showCheckout = signal(false);
   readonly databaseMenu = signal<any[]>([]);
   readonly paymentMessage = signal('');
+  readonly cartFeedback = signal('');
+  private cartFeedbackTimer: ReturnType<typeof setTimeout> | null = null;
   readonly authOpen = signal(false);
   readonly authMode = signal<'login' | 'register'>('login');
   readonly customer = signal<CustomerAuthResponse | null>(
@@ -195,6 +197,16 @@ export class CustomerHome implements OnInit {
 
       return [...current, { item, quantity: 1 }];
     });
+    this.cartFeedback.set(`${item.name} added to cart`);
+    if (this.cartFeedbackTimer) clearTimeout(this.cartFeedbackTimer);
+    this.cartFeedbackTimer = setTimeout(() => {
+      this.cartFeedback.set('');
+      this.cartFeedbackTimer = null;
+    }, 2200);
+  }
+
+  isInCart(itemId: number): boolean {
+    return this.cart().some(entry => entry.item.id === itemId);
   }
 
   changeQuantity(id: number, change: number) {

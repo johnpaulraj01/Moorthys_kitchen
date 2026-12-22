@@ -4,7 +4,10 @@ package com.moorthys.kitchen.service;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.mail.SimpleMailMessage;
 import org.springframework.mail.javamail.JavaMailSender;
+import org.springframework.mail.MailException;
+import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
+import org.springframework.web.server.ResponseStatusException;
 
 @Service
 public class EmailService {
@@ -41,7 +44,7 @@ public class EmailService {
                             + "If you did not request this, ignore this email."
             );
 
-            mailSender.send(message);
+            sendResetEmail(message);
         }
     }
 
@@ -57,7 +60,7 @@ public class EmailService {
                         + "\n\nThis link expires in 15 minutes and can only be used once.\n"
                         + "If you did not request this, ignore this email."
         );
-        mailSender.send(message);
+        sendResetEmail(message);
     }
 
     public void sendCustomerPasswordResetEmail(String recipientEmail, String resetLink) {
@@ -72,6 +75,18 @@ public class EmailService {
                         + "\n\nThis link expires in 15 minutes and can only be used once.\n"
                         + "If you did not request this, ignore this email."
         );
-        mailSender.send(message);
+        sendResetEmail(message);
+    }
+
+    private void sendResetEmail(SimpleMailMessage message) {
+        try {
+            mailSender.send(message);
+        } catch (MailException exception) {
+            throw new ResponseStatusException(
+                    HttpStatus.BAD_GATEWAY,
+                    "Password reset email could not be sent. Gmail SMTP credentials are missing or invalid.",
+                    exception
+            );
+        }
     }
 }

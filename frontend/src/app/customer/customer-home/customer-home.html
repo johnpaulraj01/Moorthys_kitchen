@@ -75,6 +75,12 @@
 }
 
 <main>
+  @if (cartFeedback()) {
+    <div class="cart-toast" role="status" aria-live="polite">
+      ✓ {{ cartFeedback() }}
+    </div>
+  }
+
   @if (paymentMessage()) {
     <div class="payment-message">{{ paymentMessage() }}</div>
   }
@@ -186,10 +192,10 @@
               <button
                 type="button"
                 (click)="addToCart(item)"
-                  [disabled]="item.available === false"
+                [disabled]="item.available === false"
                 [attr.aria-label]="'Add ' + item.name + ' to cart'"
               >
-                  {{ item.available === false ? 'Unavailable' : '+ Add' }}
+                {{ item.available === false ? 'Unavailable' : (isInCart(item.id) ? '✓ Added · Add again' : '+ Add') }}
               </button>
             </div>
           </div>
